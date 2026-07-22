@@ -8,6 +8,7 @@ import CreateBlog from './components/CreateBlog'
 import MyBlogs from './components/MyBlogs'
 import UpdateProfile from './components/UpdateProfile'
 import SearchResults from './components/SearchResults'
+import ReadBlog from './components/ReadBlog'
 import './App.css'
 
 function App() {
@@ -45,6 +46,12 @@ function App() {
             <>
               <Navbar />
               <SearchResults />
+            </>
+          } />
+          <Route path="/read-blog/:id" element={
+            <>
+              <Navbar />
+              <ReadBlog />
             </>
           } />
         </Routes>

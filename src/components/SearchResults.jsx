@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
-import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
 import './SearchResults.css'
 
@@ -8,7 +7,6 @@ function SearchResults() {
   const [searchParams] = useSearchParams()
   const [blogs, setBlogs] = useState([])
   const [loading, setLoading] = useState(true)
-  const { userDetails } = useUser()
   const navigate = useNavigate()
   const query = searchParams.get('q')
 
@@ -36,6 +34,13 @@ function SearchResults() {
     navigate(`/read-blog/${blog._id}`)
   }
 
+  const handleCardKeyDown = (event, blog) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault()
+      handleReadBlog(blog)
+    }
+  }
+
   if (loading) {
     return (
       <div className="search-results-container">
@@ -55,7 +60,15 @@ function SearchResults() {
       ) : (
         <div className="blogs-grid">
           {blogs.map(blog => (
-            <div key={blog._id} className="blog-card">
+            <article
+              key={blog._id}
+              className="blog-card clickable-blog-card"
+              onClick={() => handleReadBlog(blog)}
+              onKeyDown={(event) => handleCardKeyDown(event, blog)}
+              role="button"
+              tabIndex="0"
+              aria-label={`Read ${blog.title}`}
+            >
               <div className="blog-header">
                 <h3>{blog.title}</h3>
                 <span className="author-name">by {blog.author.username}</span>
@@ -65,16 +78,17 @@ function SearchResults() {
                 <span className="blog-date">
                   {new Date(blog.createdAt).toLocaleDateString()}
                 </span>
-                {blog.author._id !== userDetails?.id && (
-                  <button 
-                    onClick={() => handleReadBlog(blog)} 
-                    className="read-btn"
-                  >
-                    Read
-                  </button>
-                )}
+                <button
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    handleReadBlog(blog)
+                  }}
+                  className="read-btn"
+                >
+                  Read
+                </button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
