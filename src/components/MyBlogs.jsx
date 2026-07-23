@@ -152,6 +152,7 @@ function MyBlogs() {
                     </p>
                     <p className="blog-preview">{blog.content.substring(0, 150)}...</p>
                     <div className="blog-actions">
+                      <button onClick={() => navigate(`/read-blog/${blog._id}`)} className="read-btn">Read</button>
                       <button onClick={() => handleEdit(blog)} className="edit-btn">Edit</button>
                       <button onClick={() => handleDelete(blog._id)} className="delete-btn">Delete</button>
                     </div>
