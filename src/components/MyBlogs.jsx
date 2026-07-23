@@ -16,6 +16,7 @@ function MyBlogs() {
   useEffect(() => {
     if (!isLoggedIn) {
       navigate('/login')
+      setLoading(false)
       return
     }
     

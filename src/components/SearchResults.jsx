@@ -11,9 +11,12 @@ function SearchResults() {
   const query = searchParams.get('q')
 
   useEffect(() => {
+    if (!query) {
+      setLoading(false)
+      return
+    }
+
     const searchBlogs = async () => {
-      if (!query) return
-      
       try {
         const response = await fetch(`${API_BASE_URL}/api/blogs/search?query=${encodeURIComponent(query)}`)
         if (response.ok) {
@@ -71,7 +74,7 @@ function SearchResults() {
             >
               <div className="blog-header">
                 <h3>{blog.title}</h3>
-                <span className="author-name">by {blog.author.username}</span>
+                <span className="author-name">by {blog.author?.username || 'Unknown'}</span>
               </div>
               <p className="blog-preview">{blog.content.substring(0, 150)}...</p>
               <div className="blog-footer">
