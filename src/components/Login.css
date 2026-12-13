@@ -190,6 +190,13 @@
   color: #fff;
 }
 
+.demo-note {
+  margin: 0.75rem 0 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted, #64748b);
+  line-height: 1.4;
+}
+
 .register-link {
   text-align: center;
   margin-top: 1.5rem;

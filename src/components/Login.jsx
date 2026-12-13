@@ -102,6 +102,9 @@ function Login() {
           <button type="button" onClick={handleUseDemo} className="demo-fill-btn">
             Use Demo Credentials
           </button>
+          <p className="demo-note">
+            Note: The backend runs on Render&apos;s free tier and may take up to 30–60 seconds to wake up on the first request.
+          </p>
         </div>
 
         <div className="register-link">
