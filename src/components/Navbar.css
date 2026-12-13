@@ -1,174 +1,216 @@
 .navbar {
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(25px);
-  -webkit-backdrop-filter: blur(25px);
-  padding: 1.2rem 2rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
   z-index: 1000;
+  top: 0;
+  right: 0;
+  left: 0;
   display: flex;
-  justify-content: space-between;
+  min-height: 76px;
   align-items: center;
+  justify-content: space-between;
+  padding: 0.8rem clamp(1rem, 5vw, 4rem);
+  border-bottom: 1px solid rgb(54 72 63 / 0.1);
+  background: rgb(250 249 245 / 0.94);
+  box-shadow: 0 4px 20px rgb(34 43 37 / 0.035);
+  backdrop-filter: blur(18px);
 }
 
 .nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--text-primary);
   font-family: 'Playfair Display', serif;
-  font-size: 1.8rem;
+  font-size: 1.28rem;
   font-weight: 700;
-  color: var(--primary);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.04em;
   text-decoration: none;
-  transition: all 0.3s ease;
-  position: relative;
 }
 
-.nav-brand::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--primary), var(--accent));
-  transition: width 0.3s ease;
-}
-
-.nav-brand:hover::after {
-  width: 100%;
-}
-
-.nav-brand:hover {
-  color: var(--primary-dark);
+.nav-brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--primary);
+  font-family: 'Poppins', sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: -0.08em;
 }
 
 .nav-links {
   display: flex;
-  gap: 2rem;
   align-items: center;
+  gap: 1.6rem;
 }
 
-.nav-links > a {
+.nav-explore,
+.nav-login {
   color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
   text-decoration: none;
-  font-weight: 500;
-  font-size: 0.875rem;
-  transition: all 0.2s ease;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  transition: color 160ms ease;
 }
 
-.nav-links a:hover {
+.nav-explore:hover,
+.nav-login:hover {
   color: var(--primary);
-  background: rgba(37, 99, 235, 0.1);
+}
+
+.nav-write {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.nav-write:hover {
+  transform: translateY(-1px);
+  background: var(--primary-dark);
 }
 
 .menu-container {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
 }
 
 .menu-button {
-  background: var(--bg-secondary);
-  border: 1px solid #d1d5db;
-  color: var(--text-secondary);
-  font-weight: 500;
-  font-size: 0.875rem;
-  padding: 0.5rem 1rem;
-  border-radius: 6px;
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-primary);
+  background: #fff;
   cursor: pointer;
-  transition: all 0.2s ease;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, background 160ms ease;
 }
 
-.menu-button:hover {
+.menu-button:hover,
+.menu-button[aria-expanded='true'] {
+  border-color: #bccbc1;
+  background: #f5f7f3;
+}
+
+.menu-button span {
   color: var(--primary);
-  border-color: var(--primary);
-  background: rgba(37, 99, 235, 0.05);
+  font-size: 1.1rem;
 }
 
 .dropdown-menu {
   position: absolute;
-  top: 100%;
+  top: calc(100% + 0.65rem);
   right: 0;
-  background: var(--bg-secondary);
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  box-shadow: var(--shadow-lg);
-  min-width: 180px;
   z-index: 1001;
-  margin-top: 0.5rem;
+  min-width: 210px;
   overflow: hidden;
-  animation: dropdownSlide 0.2s ease;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: var(--shadow-lg);
+  animation: dropdown-slide 160ms ease-out;
 }
 
-@keyframes dropdownSlide {
+.dropdown-menu a,
+.dropdown-item {
+  display: block;
+  width: 100%;
+  padding: 0.72rem 0.8rem;
+  border: 0;
+  border-radius: 9px;
+  color: var(--text-secondary);
+  background: transparent;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  transition: color 140ms ease, background 140ms ease;
+}
+
+.dropdown-menu a:hover,
+.dropdown-item:hover {
+  color: var(--primary);
+  background: #f2f5f0;
+}
+
+@keyframes dropdown-slide {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-5px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-.dropdown-menu a,
-.dropdown-item {
-  display: block;
-  padding: 0.75rem 1rem;
-  color: var(--text-secondary);
-  text-decoration: none;
-  font-weight: 500;
-  font-size: 0.875rem;
-  border: none;
-  background: none;
-  width: 100%;
-  text-align: left;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.dropdown-menu a:hover,
-.dropdown-item:hover {
-  color: var(--primary);
-  background: rgba(37, 99, 235, 0.1);
-}
-
-.dropdown-menu a:first-child {
-  border-radius: 8px 8px 0 0;
-}
-
-.dropdown-menu a:last-child,
-.dropdown-item:last-child {
-  border-radius: 0 0 8px 8px;
-}
-
-@media (max-width: 768px) {
+@media (max-width: 560px) {
   .navbar {
-    padding: 1rem;
+    min-height: 68px;
+    padding-inline: 1rem;
   }
-  
+
   .nav-brand {
-    font-size: 1.25rem;
+    gap: 0.45rem;
+    font-size: 1.1rem;
   }
-  
+
+  .nav-brand-mark {
+    width: 32px;
+    height: 32px;
+  }
+
   .nav-links {
-    gap: 1rem;
+    gap: 0.75rem;
   }
-  
-  .nav-links a {
-    font-size: 0.875rem;
-    padding: 0.375rem 0.75rem;
+
+  .menu-container {
+    gap: 0.45rem;
   }
-  
+
+  .nav-explore {
+    font-size: 0.77rem;
+  }
+
+  .nav-write {
+    min-height: 38px;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.75rem;
+  }
+
   .menu-button {
-    font-size: 0.875rem;
-    padding: 0.375rem 0.75rem;
+    min-height: 38px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.75rem;
   }
-  
-  .dropdown-menu {
-    min-width: 160px;
+}
+
+@media (max-width: 380px) {
+  .nav-brand {
+    font-size: 0.98rem;
+  }
+
+  .nav-explore {
+    display: none;
   }
 }

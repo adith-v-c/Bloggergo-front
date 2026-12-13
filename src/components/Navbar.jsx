@@ -31,7 +31,7 @@ function Navbar() {
   }
 
   const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
+    setIsMenuOpen((isOpen) => !isOpen)
   }
 
   const closeMenu = () => {
@@ -40,12 +40,22 @@ function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="nav-brand">BloggerGo!</Link>
+      <Link to="/" className="nav-brand" aria-label="BloggerGo home">
+        <span className="nav-brand-mark" aria-hidden="true">b.</span>
+        <span>BloggerGo</span>
+      </Link>
       <div className="nav-links">
+        <Link to="/search" className="nav-explore">Explore stories</Link>
         {isLoggedIn ? (
           <div className="menu-container" ref={menuRef}>
-            <button onClick={toggleMenu} className="menu-button">
-              Menu ▼
+            <Link to="/create-blog" className="nav-write">Write a story</Link>
+            <button
+              onClick={toggleMenu}
+              className="menu-button"
+              aria-expanded={isMenuOpen}
+              aria-haspopup="true"
+            >
+              Your space <span aria-hidden="true">{isMenuOpen ? '−' : '+'}</span>
             </button>
             {isMenuOpen && (
               <div className="dropdown-menu">
@@ -57,7 +67,7 @@ function Navbar() {
             )}
           </div>
         ) : (
-          <Link to="/login">Login</Link>
+          <Link to="/login" className="nav-login">Sign in</Link>
         )}
       </div>
     </nav>

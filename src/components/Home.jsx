@@ -133,8 +133,17 @@ function Home() {
             </div>
           </div>
           <div className="hero-center">
-            <h1 className="hero-title">Welcome to BloggerGo!</h1>
-            <p className="hero-subtitle">Your thoughts, your stories, your platform — free for every voice</p>
+            <p className="hero-eyebrow">A home for ideas worth sharing</p>
+            <h1 className="hero-title">The world is better with your words in it.</h1>
+            <p className="hero-subtitle">Read a fresh perspective. Find your next idea. Make a little space for your own story.</p>
+            <div className="hero-actions">
+              <button type="button" onClick={() => navigate('/search')} className="hero-primary-btn">
+                Explore stories <span aria-hidden="true">→</span>
+              </button>
+              <button type="button" onClick={handleNewBlog} className="hero-secondary-btn">
+                Start writing
+              </button>
+            </div>
             <div className="hero-quote">
               <p>&ldquo;{QUOTES[quoteIndex]}&rdquo;</p>
               <button
@@ -152,7 +161,8 @@ function Home() {
       <div className="main-content">
         <div className="sidebar">
           <div className="blog-stats">
-            <h4>📊 Platform Stats</h4>
+            <p className="section-kicker">The community</p>
+            <h4>Stories in motion</h4>
             <div className="stat-item">
               <span className="stat-label">Published Stories</span>
               <span className="stat-number">{stats.totalBlogs}</span>
@@ -166,7 +176,8 @@ function Home() {
           </div>
 
           <div className="authors-list">
-            <h4>🌟 Active Writers</h4>
+            <p className="section-kicker">Meet the voices</p>
+            <h4>Active writers</h4>
             {authors.length === 0 ? (
               <p className="no-authors">Be the first writer to publish a story!</p>
             ) : (
@@ -198,7 +209,8 @@ function Home() {
 
         <div className="content-area">
           <div className="action-section">
-            <h2>✍️ Ready to Inspire Someone Today?</h2>
+            <p className="section-kicker">Your next chapter</p>
+            <h2>Ready to inspire someone today?</h2>
             <p>Every reader starts with a writer who decided to hit publish. Share your ideas, lessons, and stories with the world.</p>
 
             <div className="prompt-card">
@@ -220,13 +232,15 @@ function Home() {
           </div>
 
           <div className="search-section">
-            <h3>🔍 Search &amp; Discover Stories</h3>
+            <p className="section-kicker">Find your next read</p>
+            <h3>Explore ideas from every angle.</h3>
             <p className="search-subtitle">Search by blog title, keyword, or author username</p>
             <form onSubmit={handleSearchSubmit}>
               <input
                 type="text"
                 placeholder="Search blogs by title, content, or author..."
                 className="search-bar"
+                aria-label="Search stories by title, content, or author"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -241,7 +255,10 @@ function Home() {
 
           <div className="latest-stories-section">
             <div className="section-header-row">
-              <h3>📚 Latest Community Stories</h3>
+              <div>
+                <p className="section-kicker">Fresh from the community</p>
+                <h3>Latest stories</h3>
+              </div>
               <button type="button" onClick={() => navigate('/search')} className="browse-all-link">
                 View all →
               </button>
@@ -291,7 +308,8 @@ function Home() {
           </div>
 
           <div className="features-section">
-            <h3>🚀 Why Write on BloggerGo?</h3>
+            <p className="section-kicker">Make something that matters</p>
+            <h3>A good place to begin.</h3>
             <div className="features-grid">
               <div className="feature-card">
                 <div className="feature-icon">✨</div>
@@ -320,7 +338,8 @@ function Home() {
 
       <div className="footer-section">
         <div className="footer-content">
-          <h3>💭 Today&apos;s Writing Inspiration</h3>
+          <p className="section-kicker">A note for the road</p>
+          <h3>Your perspective belongs here.</h3>
           <p className="footer-text">
             &ldquo;Every story you tell, every experience you share, has the power to inspire, educate, and connect. Your unique voice adds to the beautiful tapestry of human experience. Start writing today!&rdquo;
           </p>
