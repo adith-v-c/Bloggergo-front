@@ -4,55 +4,96 @@ import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
 import './Home.css'
 
+const QUOTES = [
+  'The art of writing is the art of discovering what you believe.',
+  'Start writing, no matter what. The water does not flow until the faucet is turned on.',
+  'Every great blog post starts with a single honest sentence.',
+  'Your voice matters. Someone out there needs to hear your story today.',
+  'Blogging is a conversation, not a lecture. Share what you know and learn as you go.'
+]
+
+const WRITING_PROMPTS = [
+  'One lesson that completely changed how I work or think this year',
+  'A mistake I made — and what it taught me',
+  'A tool, habit, or book I wish I had discovered sooner',
+  'Behind the scenes of a project I am proud of',
+  'Advice I would give to someone just starting out in my field'
+]
+
+const estimateReadTime = (text = '') => {
+  const words = text.trim().split(/\s+/).filter(Boolean).length
+  return Math.max(1, Math.ceil(words / 200))
+}
+
 function Home() {
   const { userDetails } = useUser()
   const [stats, setStats] = useState({ userBlogs: 0, totalBlogs: 0 })
+  const [recentBlogs, setRecentBlogs] = useState([])
+  const [authors, setAuthors] = useState([])
+  const [feedLoading, setFeedLoading] = useState(true)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * QUOTES.length))
+  const [promptIndex, setPromptIndex] = useState(() => Math.floor(Math.random() * WRITING_PROMPTS.length))
   const navigate = useNavigate()
 
   useEffect(() => {
-    const fetchStats = async () => {
+    let isMounted = true
+
+    const loadHomeData = async () => {
       const token = localStorage.getItem('authToken')
-      const headers = token ? { Authorization: `Bearer ${token}` } : {}
-      try {
-        const response = await fetch(`${API_BASE_URL}/api/stats`, { headers })
-        if (response.ok) {
-          const data = await response.json()
-          setStats(data)
-        }
-      } catch (error) {
-        console.error('Error fetching stats:', error)
+      const statsHeaders = token ? { Authorization: `Bearer ${token}` } : {}
+
+      const [statsRes, blogsRes, authorsRes] = await Promise.allSettled([
+        fetch(`${API_BASE_URL}/api/stats`, { headers: statsHeaders }),
+        fetch(`${API_BASE_URL}/api/blogs?limit=4`),
+        fetch(`${API_BASE_URL}/api/blogs/authors`)
+      ])
+
+      if (!isMounted) return
+
+      if (statsRes.status === 'fulfilled' && statsRes.value.ok) {
+        const data = await statsRes.value.json()
+        setStats(data)
       }
+      if (blogsRes.status === 'fulfilled' && blogsRes.value.ok) {
+        const data = await blogsRes.value.json()
+        setRecentBlogs(Array.isArray(data.blogs) ? data.blogs : [])
+      }
+      if (authorsRes.status === 'fulfilled' && authorsRes.value.ok) {
+        const data = await authorsRes.value.json()
+        setAuthors(Array.isArray(data) ? data : [])
+      }
+
+      setFeedLoading(false)
     }
 
-    fetchStats()
+    loadHomeData()
+    return () => {
+      isMounted = false
+    }
   }, [userDetails])
 
   const handleNewBlog = () => {
     navigate('/create-blog')
   }
-  const [searchTerm, setSearchTerm] = useState('')
 
-  const handleSearch = (e) => {
-    const value = e.target.value
-    setSearchTerm(value)
+  const handleUsePrompt = () => {
+    const prompt = WRITING_PROMPTS[promptIndex]
+    if (userDetails) {
+      navigate(`/create-blog?prompt=${encodeURIComponent(prompt)}`)
+    } else {
+      navigate('/login')
+    }
   }
 
   const handleSearchSubmit = (e) => {
     e.preventDefault()
     if (searchTerm.trim()) {
       navigate(`/search?q=${encodeURIComponent(searchTerm.trim())}`)
+    } else {
+      navigate('/search')
     }
   }
-  
-  const quotes = [
-    "The art of writing is the art of discovering what you believe.",
-    "Writing is thinking on paper.",
-    "Every great blog post starts with a single word.",
-    "Your voice matters. Share your story with the world.",
-    "Blogging is a conversation, not a lecture."
-  ]
-
-  const [currentQuote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)])
 
   return (
     <div className="home-container">
@@ -66,20 +107,25 @@ function Home() {
                   <p><strong>Email:</strong> {userDetails.email}</p>
                   <p><strong>Phone:</strong> {userDetails.mobile || 'Not provided'}</p>
                   <p><strong>My Blogs:</strong> {stats.userBlogs}</p>
-                  <button onClick={() => navigate('/my-blogs')} className="hero-profile-btn">
-                    View My Blogs
-                  </button>
+                  <div className="login-buttons">
+                    <button onClick={() => navigate('/my-blogs')} className="hero-profile-btn">
+                      My Blogs
+                    </button>
+                    <button onClick={handleNewBlog} className="hero-profile-btn secondary">
+                      Write New
+                    </button>
+                  </div>
                 </>
               ) : (
                 <>
-                  <h3>🔑 Please Login</h3>
-                  <p>Login to access your personalized dashboard and start blogging!</p>
+                  <h3>✨ Write &amp; Share Free</h3>
+                  <p>Join our community of writers or try the free demo account to publish your first story in seconds.</p>
                   <div className="login-buttons">
                     <button onClick={() => navigate('/login')} className="hero-profile-btn">
-                      Login
+                      Login / Demo
                     </button>
                     <button onClick={() => navigate('/userinfo')} className="hero-profile-btn secondary">
-                      Register
+                      Join Free
                     </button>
                   </div>
                 </>
@@ -88,9 +134,16 @@ function Home() {
           </div>
           <div className="hero-center">
             <h1 className="hero-title">Welcome to BloggerGo!</h1>
-            <p className="hero-subtitle">Your thoughts, your stories, your platform</p>
+            <p className="hero-subtitle">Your thoughts, your stories, your platform — free for every voice</p>
             <div className="hero-quote">
-              <p>"{currentQuote}"</p>
+              <p>&ldquo;{QUOTES[quoteIndex]}&rdquo;</p>
+              <button
+                type="button"
+                className="quote-refresh-btn"
+                onClick={() => setQuoteIndex((prev) => (prev + 1) % QUOTES.length)}
+              >
+                ↻ Another Quote
+              </button>
             </div>
           </div>
         </div>
@@ -101,57 +154,164 @@ function Home() {
           <div className="blog-stats">
             <h4>📊 Platform Stats</h4>
             <div className="stat-item">
+              <span className="stat-label">Published Stories</span>
               <span className="stat-number">{stats.totalBlogs}</span>
-              <span className="stat-label">Published Posts</span>
             </div>
+            {userDetails && (
+              <div className="stat-item">
+                <span className="stat-label">Your Stories</span>
+                <span className="stat-number">{stats.userBlogs}</span>
+              </div>
+            )}
+          </div>
+
+          <div className="authors-list">
+            <h4>🌟 Active Writers</h4>
+            {authors.length === 0 ? (
+              <p className="no-authors">Be the first writer to publish a story!</p>
+            ) : (
+              <div className="authors-grid">
+                {authors.map((author) => (
+                  <button
+                    key={author.username}
+                    type="button"
+                    className="author-item author-item-btn"
+                    onClick={() => navigate(`/search?q=${encodeURIComponent(author.username)}`)}
+                  >
+                    <div className="author-info">
+                      <span className="author-name">@{author.username}</span>
+                      <span className="blog-count">
+                        {author.blogCount} {author.blogCount === 1 ? 'post' : 'posts'}
+                      </span>
+                    </div>
+                    <div className="author-stats">
+                      <span className="latest-post">
+                        Last active {new Date(author.latestBlogDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         <div className="content-area">
           <div className="action-section">
-            <h2>✍️ Start Writing Today</h2>
-            <p>Share your thoughts, experiences, and expertise with our growing community.</p>
-            <button onClick={handleNewBlog} className="new-blog-btn">
-              📝 Create New Blog
-            </button>
+            <h2>✍️ Ready to Inspire Someone Today?</h2>
+            <p>Every reader starts with a writer who decided to hit publish. Share your ideas, lessons, and stories with the world.</p>
+
+            <div className="prompt-card">
+              <span className="prompt-badge">💡 Writing Prompt</span>
+              <p className="prompt-text">&ldquo;{WRITING_PROMPTS[promptIndex]}&rdquo;</p>
+              <div className="prompt-actions">
+                <button type="button" onClick={handleUsePrompt} className="new-blog-btn">
+                  📝 Write About This
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPromptIndex((prev) => (prev + 1) % WRITING_PROMPTS.length)}
+                  className="prompt-shuffle-btn"
+                >
+                  🎲 New Prompt
+                </button>
+              </div>
+            </div>
           </div>
 
           <div className="search-section">
-            <h3>🔍 Discover Amazing Content</h3>
+            <h3>🔍 Search &amp; Discover Stories</h3>
+            <p className="search-subtitle">Search by blog title, keyword, or author username</p>
             <form onSubmit={handleSearchSubmit}>
-              <input 
-                type="text" 
-                placeholder="Search blogs by title, content, or author..." 
+              <input
+                type="text"
+                placeholder="Search blogs by title, content, or author..."
                 className="search-bar"
                 value={searchTerm}
-                onChange={handleSearch}
+                onChange={(e) => setSearchTerm(e.target.value)}
               />
               <button type="submit" className="search-btn">Search</button>
             </form>
+            <div className="browse-all-row">
+              <button type="button" onClick={() => navigate('/search')} className="browse-all-link">
+                Browse all published stories →
+              </button>
+            </div>
+          </div>
+
+          <div className="latest-stories-section">
+            <div className="section-header-row">
+              <h3>📚 Latest Community Stories</h3>
+              <button type="button" onClick={() => navigate('/search')} className="browse-all-link">
+                View all →
+              </button>
+            </div>
+
+            {feedLoading ? (
+              <p className="feed-status">Loading latest stories...</p>
+            ) : recentBlogs.length === 0 ? (
+              <div className="empty-feed-card">
+                <p>No stories published yet — yours could be the very first!</p>
+                <button type="button" onClick={handleNewBlog} className="new-blog-btn">
+                  Publish First Story
+                </button>
+              </div>
+            ) : (
+              <div className="home-stories-grid">
+                {recentBlogs.map((blog) => (
+                  <article
+                    key={blog._id}
+                    className="home-story-card"
+                    onClick={() => navigate(`/read-blog/${blog._id}`)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault()
+                        navigate(`/read-blog/${blog._id}`)
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                  >
+                    <div className="home-story-meta">
+                      <span className="home-story-author">by {blog.author?.username || 'Community Writer'}</span>
+                      <span className="home-story-readtime">{estimateReadTime(blog.content)} min read</span>
+                    </div>
+                    <h4>{blog.title}</h4>
+                    <p className="home-story-preview">
+                      {blog.content.length > 130 ? `${blog.content.substring(0, 130)}...` : blog.content}
+                    </p>
+                    <div className="home-story-footer">
+                      <span>{new Date(blog.createdAt).toLocaleDateString()}</span>
+                      <span className="read-more-tag">Read story →</span>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="features-section">
-            <h3>🚀 Why Choose BloggerGo?</h3>
+            <h3>🚀 Why Write on BloggerGo?</h3>
             <div className="features-grid">
               <div className="feature-card">
                 <div className="feature-icon">✨</div>
-                <h4>Easy to Use</h4>
-                <p>Simple, intuitive interface for seamless blogging experience.</p>
+                <h4>Distraction-Free</h4>
+                <p>Clean, simple editor so you can focus purely on your words.</p>
               </div>
               <div className="feature-card">
                 <div className="feature-icon">🌍</div>
-                <h4>Global Reach</h4>
-                <p>Connect with readers from around the world.</p>
+                <h4>Open &amp; Free</h4>
+                <p>Zero paywalls — anyone can read, discover, and publish freely.</p>
               </div>
               <div className="feature-card">
-                <div className="feature-icon">📈</div>
-                <h4>Analytics</h4>
-                <p>Track your blog's performance and engagement.</p>
+                <div className="feature-icon">🔍</div>
+                <h4>Instant Discovery</h4>
+                <p>Readers can find your stories by title, topic, or author name.</p>
               </div>
               <div className="feature-card">
                 <div className="feature-icon">💡</div>
-                <h4>Inspiration</h4>
-                <p>Get inspired by our community of passionate writers.</p>
+                <h4>Daily Momentum</h4>
+                <p>Writing prompts and community voices keep your creativity flowing.</p>
               </div>
             </div>
           </div>
@@ -160,9 +320,9 @@ function Home() {
 
       <div className="footer-section">
         <div className="footer-content">
-          <h3>💭 Today's Writing Inspiration</h3>
+          <h3>💭 Today&apos;s Writing Inspiration</h3>
           <p className="footer-text">
-            "Every story you tell, every experience you share, has the power to inspire, educate, and connect. Your unique voice adds to the beautiful tapestry of human experience. Start writing today!"
+            &ldquo;Every story you tell, every experience you share, has the power to inspire, educate, and connect. Your unique voice adds to the beautiful tapestry of human experience. Start writing today!&rdquo;
           </p>
         </div>
       </div>

@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
 import './CreateBlog.css'
 
 function CreateBlog() {
-  const [title, setTitle] = useState('')
+  const [searchParams] = useSearchParams()
+  const initialPrompt = searchParams.get('prompt') || ''
+  const [title, setTitle] = useState(initialPrompt)
   const [content, setContent] = useState('')
   const navigate = useNavigate()
   const { isLoggedIn, logout } = useUser()
