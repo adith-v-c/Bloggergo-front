@@ -5,6 +5,11 @@ import API_BASE_URL from '../config/api'
 import './Login.css'
 import bgImage from '../assets/img.webp'
 
+const DEMO_CREDENTIALS = {
+  email: 'admin@bloggergo.com',
+  password: 'O7BmmdKAVmm5J2Xl'
+}
+
 function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -48,6 +53,12 @@ function Login() {
     }
   }
 
+  const handleUseDemo = () => {
+    setEmail(DEMO_CREDENTIALS.email)
+    setPassword(DEMO_CREDENTIALS.password)
+    setError('')
+  }
+
   return (
     <div className="login-container" style={{ backgroundImage: `url(${bgImage})` }}>
       <div className="login-box">
@@ -84,6 +95,15 @@ function Login() {
           </button>
         </form>
         
+        <div className="demo-credentials">
+          <p className="demo-title">Try BloggerGo! for Free (Demo Account)</p>
+          <p className="demo-info"><strong>Email:</strong> {DEMO_CREDENTIALS.email}</p>
+          <p className="demo-info"><strong>Password:</strong> {DEMO_CREDENTIALS.password}</p>
+          <button type="button" onClick={handleUseDemo} className="demo-fill-btn">
+            Use Demo Credentials
+          </button>
+        </div>
+
         <div className="register-link">
           <p>Don't have an account? <button onClick={() => navigate('/userinfo')} className="link-btn">Register here</button></p>
         </div>
