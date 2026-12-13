@@ -12,23 +12,18 @@ function Home() {
   useEffect(() => {
     const fetchStats = async () => {
       const token = localStorage.getItem('authToken')
-      if (token) {
-        try {
-          const response = await fetch(`${API_BASE_URL}/api/stats`, {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          })
-          if (response.ok) {
-            const data = await response.json()
-            setStats(data)
-          }
-        } catch (error) {
-          console.error('Error fetching stats:', error)
+      const headers = token ? { Authorization: `Bearer ${token}` } : {}
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/stats`, { headers })
+        if (response.ok) {
+          const data = await response.json()
+          setStats(data)
         }
+      } catch (error) {
+        console.error('Error fetching stats:', error)
       }
     }
-    
+
     fetchStats()
   }, [userDetails])
 
@@ -57,7 +52,7 @@ function Home() {
     "Blogging is a conversation, not a lecture."
   ]
 
-  const [currentQuote] = useState(quotes[Math.floor(Math.random() * quotes.length)])
+  const [currentQuote] = useState(() => quotes[Math.floor(Math.random() * quotes.length)])
 
   return (
     <div className="home-container">
@@ -69,7 +64,7 @@ function Home() {
                 <>
                   <h3>👋 Hello, {userDetails.username}!</h3>
                   <p><strong>Email:</strong> {userDetails.email}</p>
-                  <p><strong>Phone:</strong> {userDetails.mobile}</p>
+                  <p><strong>Phone:</strong> {userDetails.mobile || 'Not provided'}</p>
                   <p><strong>My Blogs:</strong> {stats.userBlogs}</p>
                   <button onClick={() => navigate('/my-blogs')} className="hero-profile-btn">
                     View My Blogs
@@ -126,7 +121,7 @@ function Home() {
             <form onSubmit={handleSearchSubmit}>
               <input 
                 type="text" 
-                placeholder="Search for authors..." 
+                placeholder="Search blogs by title, content, or author..." 
                 className="search-bar"
                 value={searchTerm}
                 onChange={handleSearch}

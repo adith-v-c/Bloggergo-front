@@ -7,30 +7,49 @@ function SearchResults() {
   const [searchParams] = useSearchParams()
   const [blogs, setBlogs] = useState([])
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
   const navigate = useNavigate()
   const query = searchParams.get('q')
 
   useEffect(() => {
-    if (!query) {
+    if (!query || !query.trim()) {
+      setBlogs([])
       setLoading(false)
       return
     }
 
+    let isMounted = true
+    setLoading(true)
+    setError('')
+
     const searchBlogs = async () => {
       try {
         const response = await fetch(`${API_BASE_URL}/api/blogs/search?query=${encodeURIComponent(query)}`)
+        if (!isMounted) return
+
         if (response.ok) {
           const data = await response.json()
           setBlogs(data)
+        } else {
+          const data = await response.json().catch(() => ({}))
+          setError(data.message || 'Failed to search blogs')
         }
-      } catch (error) {
-        console.error('Search error:', error)
+      } catch (err) {
+        console.error('Search error:', err)
+        if (isMounted) {
+          setError('Network error while searching. Please try again.')
+        }
       } finally {
-        setLoading(false)
+        if (isMounted) {
+          setLoading(false)
+        }
       }
     }
 
     searchBlogs()
+    return () => {
+      isMounted = false
+    }
   }, [query])
 
   const handleReadBlog = (blog) => {
@@ -54,11 +73,15 @@ function SearchResults() {
 
   return (
     <div className="search-results-container">
-      <h1>Search Results for "{query}"</h1>
-      
-      {blogs.length === 0 ? (
+      <h1>Search Results for "{query || ''}"</h1>
+
+      {error ? (
         <div className="no-results">
-          <p>No blogs found for "{query}"</p>
+          <p>{error}</p>
+        </div>
+      ) : blogs.length === 0 ? (
+        <div className="no-results">
+          <p>No blogs found for "{query || ''}"</p>
         </div>
       ) : (
         <div className="blogs-grid">
@@ -76,7 +99,9 @@ function SearchResults() {
                 <h3>{blog.title}</h3>
                 <span className="author-name">by {blog.author?.username || 'Unknown'}</span>
               </div>
-              <p className="blog-preview">{blog.content.substring(0, 150)}...</p>
+              <p className="blog-preview">
+                {blog.content.length > 150 ? `${blog.content.substring(0, 150)}...` : blog.content}
+              </p>
               <div className="blog-footer">
                 <span className="blog-date">
                   {new Date(blog.createdAt).toLocaleDateString()}

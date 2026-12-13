@@ -61,6 +61,9 @@ function ReadBlog() {
           <div className="read-blog-meta">
             <span>by {blog.author?.username || 'Unknown author'}</span>
             <span>{new Date(blog.createdAt).toLocaleDateString()}</span>
+            {blog.lastUpdated && blog.lastUpdated !== blog.createdAt && (
+              <span>Updated {new Date(blog.lastUpdated).toLocaleDateString()}</span>
+            )}
           </div>
         </header>
         <div className="read-blog-content">

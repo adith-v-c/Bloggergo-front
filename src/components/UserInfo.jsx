@@ -41,7 +41,7 @@ function UserInfo() {
     } catch (err) {
       console.error('Registration error:', err)
       if (err.name === 'TypeError' && err.message.includes('fetch')) {
-        setError('Cannot connect to server. Please make sure the backend is running on port 5000.')
+        setError('Cannot connect to server. Please check your connection and try again.')
       } else {
         setError('Network error. Please try again.')
       }
@@ -88,6 +88,7 @@ function UserInfo() {
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              minLength={6}
               required
             />
           </div>
@@ -118,6 +119,10 @@ function UserInfo() {
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
+
+        <div className="register-link">
+          <p>Already have an account? <button type="button" onClick={() => navigate('/login')} className="link-btn">Sign in here</button></p>
+        </div>
       </div>
     </div>
   )

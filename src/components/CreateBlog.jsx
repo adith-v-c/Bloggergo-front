@@ -8,7 +8,7 @@ function CreateBlog() {
   const [title, setTitle] = useState('')
   const [content, setContent] = useState('')
   const navigate = useNavigate()
-  const { isLoggedIn } = useUser()
+  const { isLoggedIn, logout } = useUser()
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -36,16 +36,22 @@ function CreateBlog() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ title, content })
+        body: JSON.stringify({ title: title.trim(), content: content.trim() })
       })
-      
+
+      if (response.status === 401) {
+        logout()
+        navigate('/login')
+        return
+      }
+
       if (response.ok) {
         navigate('/my-blogs')
       } else {
         const data = await response.json()
         setError(data.message || 'Failed to create blog')
       }
-    } catch (err) {
+    } catch {
       setError('Network error. Please try again.')
     } finally {
       setLoading(false)
@@ -82,7 +88,7 @@ function CreateBlog() {
           />
         </div>
         
-        <button onClick={handleCreate} className="create-btn" disabled={loading || !title || !content}>
+        <button onClick={handleCreate} className="create-btn" disabled={loading || !title.trim() || !content.trim()}>
           {loading ? 'Publishing...' : 'Create Blog'}
         </button>
       </div>

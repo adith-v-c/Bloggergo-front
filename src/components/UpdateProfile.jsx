@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
@@ -9,7 +9,16 @@ function UpdateProfile() {
   const [mobile, setMobile] = useState('')
   const [dob, setDob] = useState('')
   const navigate = useNavigate()
-  const { isLoggedIn, userDetails, updateUserDetails } = useUser()
+  const { isLoggedIn, userDetails, updateUserDetails, logout } = useUser()
+  const redirectTimeoutRef = useRef(null)
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimeoutRef.current) {
+        clearTimeout(redirectTimeoutRef.current)
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -48,19 +57,25 @@ function UpdateProfile() {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`
         },
-        body: JSON.stringify({ username, mobile, dob })
+        body: JSON.stringify({ username: username.trim(), mobile: mobile.trim(), dob })
       })
-      
+
+      if (response.status === 401) {
+        logout()
+        navigate('/login')
+        return
+      }
+
       const data = await response.json()
-      
+
       if (response.ok) {
         updateUserDetails(data.user)
         setSuccess('Profile updated successfully!')
-        setTimeout(() => navigate('/'), 2000)
+        redirectTimeoutRef.current = setTimeout(() => navigate('/'), 2000)
       } else {
         setError(data.message || 'Update failed')
       }
-    } catch (err) {
+    } catch {
       setError('Network error. Please try again.')
     } finally {
       setLoading(false)

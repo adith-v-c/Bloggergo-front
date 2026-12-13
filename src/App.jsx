@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
 import { UserProvider } from './contexts/UserContext'
 import Navbar from './components/Navbar'
 import Home from './components/Home'
@@ -54,6 +54,7 @@ function App() {
               <ReadBlog />
             </>
           } />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Router>
     </UserProvider>
