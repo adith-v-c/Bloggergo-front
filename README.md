@@ -3,7 +3,7 @@
 A React-based blogging platform where users can create, manage, and discover blog posts.
 
 **Live Demo:** [https://bloggergo-front.vercel.app](https://bloggergo-front.vercel.app)  
-**Backend API:** [https://bloggergo-back.onrender.com](https://bloggergo-back.onrender.com)
+**Backend API:** [https://bloggergo-back-1.onrender.com](https://bloggergo-back-1.onrender.com)
 
 ## Tech Stack
 
@@ -63,10 +63,12 @@ npm run build
 
 ## Environment
 
-The API base URL is configured in `src/config/api.js`. Update it if you're running the backend locally:
+The API base URL is configured in `src/config/api.js`. For Vercel, set the project environment variable `VITE_API_BASE_URL` to `https://bloggergo-back-1.onrender.com` for the Production environment (and Preview if desired), then redeploy. If the variable is unset, the frontend uses that production URL by default.
 
-```js
-const API_BASE_URL = 'http://localhost:5000'
+For local development, create a `.env` file with:
+
+```env
+VITE_API_BASE_URL=http://localhost:5000
 ```
 
 ## Deployment
