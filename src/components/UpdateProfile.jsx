@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './UpdateProfile.css'
 
 function UpdateProfile() {
@@ -10,6 +11,13 @@ function UpdateProfile() {
   const [dob, setDob] = useState('')
   const navigate = useNavigate()
   const { isLoggedIn, userDetails, updateUserDetails, logout } = useUser()
+
+  useSEO({
+    title: 'Update Profile — BloggerGo',
+    description: 'Update your BloggerGo profile details.',
+    path: '/update-profile',
+    noIndex: true
+  })
   const redirectTimeoutRef = useRef(null)
 
   useEffect(() => {

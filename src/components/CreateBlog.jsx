@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './CreateBlog.css'
 
 function CreateBlog() {
@@ -11,6 +12,13 @@ function CreateBlog() {
   const [content, setContent] = useState('')
   const navigate = useNavigate()
   const { isLoggedIn, logout } = useUser()
+
+  useSEO({
+    title: 'Write a Story — BloggerGo',
+    description: 'Create and publish a new blog post on BloggerGo.',
+    path: '/create-blog',
+    noIndex: true
+  })
 
   useEffect(() => {
     if (!isLoggedIn) {

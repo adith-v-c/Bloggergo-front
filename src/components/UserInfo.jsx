@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './UserInfo.css'
 
 function UserInfo() {
@@ -14,6 +15,13 @@ function UserInfo() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const { login } = useUser()
+
+  useSEO({
+    title: 'Create Account — BloggerGo',
+    description: 'Join BloggerGo (Blogger Go) for free and start publishing your stories.',
+    path: '/userinfo',
+    noIndex: true
+  })
 
   const handleSubmit = async (e) => {
     e.preventDefault()

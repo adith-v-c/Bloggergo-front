@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
-import { useSearchParams, useNavigate } from 'react-router-dom'
+import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './SearchResults.css'
 
 const estimateReadTime = (text = '') => {
@@ -16,6 +17,17 @@ function SearchResults() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const trimmedQuery = query.trim()
+
+  useSEO({
+    title: trimmedQuery
+      ? `Search "${trimmedQuery}" — BloggerGo`
+      : 'Explore All Blogging Stories — BloggerGo (Blogger Go)',
+    description: trimmedQuery
+      ? `Browse blog posts matching "${trimmedQuery}" on BloggerGo (Blogger Go).`
+      : 'Explore all published stories, articles, and writers on BloggerGo (Blogger Go).',
+    path: trimmedQuery ? `/search?q=${encodeURIComponent(trimmedQuery)}` : '/search'
+  })
 
   useEffect(() => {
     setInputValue(query)
@@ -162,15 +174,13 @@ function SearchResults() {
                 <span className="blog-date">
                   {new Date(blog.createdAt).toLocaleDateString()}
                 </span>
-                <button
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    handleReadBlog(blog)
-                  }}
+                <Link
+                  to={`/read-blog/${blog._id}`}
+                  onClick={(event) => event.stopPropagation()}
                   className="read-btn"
                 >
                   Read Story
-                </button>
+                </Link>
               </div>
             </article>
           ))}

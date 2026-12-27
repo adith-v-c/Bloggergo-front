@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './Login.css'
 import bgImage from '../assets/img.webp'
 
@@ -17,6 +18,13 @@ function Login() {
   const [error, setError] = useState('')
   const navigate = useNavigate()
   const { login } = useUser()
+
+  useSEO({
+    title: 'Sign In — BloggerGo',
+    description: 'Sign in to your BloggerGo account to write and manage your blog posts.',
+    path: '/login',
+    noIndex: true
+  })
 
   const handleSubmit = async (e) => {
     e.preventDefault()

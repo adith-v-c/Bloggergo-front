@@ -2,11 +2,19 @@ import { useState, useEffect, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './MyBlogs.css'
 
 function MyBlogs() {
   const navigate = useNavigate()
   const { isLoggedIn, logout } = useUser()
+
+  useSEO({
+    title: 'My Blogs — BloggerGo',
+    description: 'Manage your published stories on BloggerGo.',
+    path: '/my-blogs',
+    noIndex: true
+  })
   const [blogs, setBlogs] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')

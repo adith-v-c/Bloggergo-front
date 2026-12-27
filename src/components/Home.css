@@ -627,6 +627,7 @@
 .read-more-tag {
   color: var(--primary);
   font-weight: 600;
+  text-decoration: none;
 }
 
 .features-section > .section-kicker {

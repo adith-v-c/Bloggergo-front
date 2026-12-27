@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useUser } from '../contexts/UserContext'
 import API_BASE_URL from '../config/api'
+import useSEO from '../hooks/useSEO'
 import './Home.css'
 
 const QUOTES = [
@@ -35,6 +36,12 @@ function Home() {
   const [quoteIndex, setQuoteIndex] = useState(() => Math.floor(Math.random() * QUOTES.length))
   const [promptIndex, setPromptIndex] = useState(() => Math.floor(Math.random() * WRITING_PROMPTS.length))
   const navigate = useNavigate()
+
+  useSEO({
+    title: 'BloggerGo (Blogger Go) — Free Blogging Platform to Write & Share Stories',
+    description: 'BloggerGo (Blogger Go) is a free, open blogging platform to write blogs, publish stories, and discover fresh perspectives. Start blogging online in seconds.',
+    path: '/'
+  })
 
   useEffect(() => {
     let isMounted = true
@@ -97,7 +104,7 @@ function Home() {
 
   return (
     <div className="home-container">
-      <div className="hero-section">
+      <section className="hero-section" aria-label="Introduction">
         <div className="hero-content">
           <div className="hero-left">
             <div className="hero-user-details">
@@ -133,7 +140,7 @@ function Home() {
             </div>
           </div>
           <div className="hero-center">
-            <p className="hero-eyebrow">A home for ideas worth sharing</p>
+            <p className="hero-eyebrow">BloggerGo (Blogger Go) — Open blogging for ideas worth sharing</p>
             <h1 className="hero-title">The world is better with your words in it.</h1>
             <p className="hero-subtitle">Read a fresh perspective. Find your next idea. Make a little space for your own story.</p>
             <div className="hero-actions">
@@ -156,9 +163,9 @@ function Home() {
             </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="main-content">
+      <main className="main-content">
         <div className="sidebar">
           <div className="blog-stats">
             <p className="section-kicker">The community</p>
@@ -299,7 +306,13 @@ function Home() {
                     </p>
                     <div className="home-story-footer">
                       <span>{new Date(blog.createdAt).toLocaleDateString()}</span>
-                      <span className="read-more-tag">Read story →</span>
+                      <Link
+                        to={`/read-blog/${blog._id}`}
+                        className="read-more-tag"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        Read story →
+                      </Link>
                     </div>
                   </article>
                 ))}
@@ -334,9 +347,9 @@ function Home() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
 
-      <div className="footer-section">
+      <footer className="footer-section">
         <div className="footer-content">
           <p className="section-kicker">A note for the road</p>
           <h3>Your perspective belongs here.</h3>
@@ -344,7 +357,7 @@ function Home() {
             &ldquo;Every story you tell, every experience you share, has the power to inspire, educate, and connect. Your unique voice adds to the beautiful tapestry of human experience. Start writing today!&rdquo;
           </p>
         </div>
-      </div>
+      </footer>
     </div>
   )
 }

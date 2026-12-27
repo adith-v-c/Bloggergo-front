@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /search
+Allow: /read-blog/
+
+Disallow: /login
+Disallow: /userinfo
+Disallow: /create-blog
+Disallow: /my-blogs
+Disallow: /update-profile
+
+Sitemap: https://blogging.adithvc.online/sitemap.xml
+Sitemap: https://blogging.adithvc.online/sitemap-blogs.xml

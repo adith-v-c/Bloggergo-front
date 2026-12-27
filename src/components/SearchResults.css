@@ -201,6 +201,8 @@
 }
 
 .read-btn {
+  display: inline-block;
+  text-decoration: none;
   background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
   color: white;
   border: none;
